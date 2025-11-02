@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layout}"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div layout:fragment="content" class="container my-3">
+
+  <!-- 질문 -->
+  <h2 class="border-bottom py-2" th:text="${question.subject}"></h2>
+  <div class="card card-body">
+    <div class="card-text" style="white-space: pre-line;" th:text="${question.content}"></div>
+    <div class="d-flex justify-content-end">
+      <div th:if="${question.modifyDate != null}" class="badge bg-light text-dark px-2 text-start mx-3">
+        <div class="mb-2">Modified at</div>
+        <div th:text="${#temporals.format(question.modifyDate, 'yyyy-MM-dd HH:mm')}"></div>
+      </div>
+      <div th:if="${question.modifyDate == null}" class="badge bg-light text-dark px-2 text-start mx-3">
+        <div class="mb-2" th:text="${question.author != null ? question.author.username : '알 수 없음'}"></div>
+        <div th:text="${#temporals.format(question.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+      </div>
+    </div>
+
+    <!-- 수정/삭제 버튼 -->
+    <div class="my-3">
+      <!-- ✅ 수정된 부분: 올바른 PathVariable 문법 -->
+      <a th:href="@{/question/modify/{id}(id=${question.id})}" class="btn btn-sm btn-outline-secondary"
+         sec:authorize="isAuthenticated()"
+         th:if="${question.author != null and #authentication.getPrincipal().getUsername() == question.author.username}">
+        수정
+      </a>
+
+      <form th:action="@{/question/delete/{id}(id=${question.id})}" method="post"
+            th:if="${question.author != null and #authentication.getPrincipal().getUsername() == question.author.username}"
+            sec:authorize="isAuthenticated()" class="d-inline">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <button type="submit" class="btn btn-sm btn-outline-secondary">삭제</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 답변 개수 표시 -->
+  <h5 class="border-bottom my-3 py-2"
+      th:text="${#lists.size(question.answerList)} + '개의 답변이 있습니다.'"></h5>
+
+  <!-- 답변 반복 표시 -->
+  <div class="card my-3" th:each="answer : ${question.answerList}">
+    <div class="card-body">
+      <div class="card-text" style="white-space: pre-line;" th:text="${answer.content}"></div>
+      <div class="d-flex justify-content-end">
+        <div class="text-start mx-3">
+          <span th:if="${answer.author != null}" th:text="${answer.author.username}"></span>
+          <div th:text="${#temporals.format(answer.createDate, 'yyyy-MM-dd HH:mm')}"></div>
+        </div>
+        <div th:if="${answer.modifyDate != null}" class="badge bg-light text-dark p-2 text-start mx-3">
+          <div class="mb-2">modified at</div>
+          <div th:text="${#temporals.format(answer.modifyDate, 'yyyy-MM-dd HH:mm')}"></div>
+        </div>
+
+        <!-- 답변 삭제 버튼 -->
+        <form th:action="@{/answer/delete/{id}(id=${answer.id})}" method="post"
+              th:if="${answer.author != null and #authentication.getPrincipal().getUsername() == answer.author.username}"
+              sec:authorize="isAuthenticated()" class="d-inline mx-2">
+          <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+          <button type="submit" class="btn btn-sm btn-outline-secondary">삭제</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 답변 작성 -->
+  <form th:action="@{/answer/create/{id}(id=${question.id})}"
+        th:object="${answerForm}" method="post" class="my-3">
+    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+
+    <div th:replace="~{form_errors :: formErrorsFragment}"></div>
+
+    <div th:if="${#authorization.expression('isAnonymous()')}">
+      <textarea disabled th:field="*{content}" class="form-control" rows="10"></textarea>
+    </div>
+
+    <div th:if="${#authorization.expression('isAuthenticated()')}">
+      <textarea th:field="*{content}" class="form-control" rows="10"></textarea>
+    </div>
+
+    <input type="submit" value="답변 등록" class="btn btn-primary my-2">
+  </form>
+
+</div>
+</body>
+</html>
