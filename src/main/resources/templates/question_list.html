@@ -4,6 +4,34 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 
 <div layout:fragment="content" class="container my-3">
+  <!-- 통계 카드 -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title">전체 질문</h5>
+          <p class="card-text display-4" th:text="${paging.getTotalElements()}">0</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title">현재 페이지</h5>
+          <p class="card-text display-4" th:text="${paging.number + 1} + ' / ' + ${paging.totalPages}">1 / 1</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-white bg-info">
+        <div class="card-body">
+          <h5 class="card-title">페이지당 질문</h5>
+          <p class="card-text display-4" th:text="${paging.size}">10</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <table class="table">
     <thead class="table-dark">
       <tr class="text-center">
